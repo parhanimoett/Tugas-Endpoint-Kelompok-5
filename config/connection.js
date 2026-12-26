@@ -9,7 +9,6 @@ const db = mysql.createConnection({
     database: 'db_perpustakaan'
 });
 
-// Memeriksa koneksi database
 db.connect((err) => {
     if (err) {
         console.error('Koneksi database gagal:', err);
@@ -18,6 +17,4 @@ db.connect((err) => {
 
     console.log('Berhasil terhubung ke database!');
 });
-
-// Mengekspor koneksi agar bisa digunakan file lain
 module.exports = db;

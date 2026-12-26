@@ -4,19 +4,48 @@ const router = express.Router();
 
 const kategoriController = require('../controller/kategoriController');
 
-// GET menampilkan semua kategori
-router.get('/kategori', kategoriController.getSemuaKategori);
+// Memanggil middleware
+const autentikasi = require('../middleware/autentikasi');
+const otorisasi = require('../middleware/otorisasi');
 
-// GET detail kategori berdasarkan ID
-router.get('/kategori/:id_kategori', kategoriController.getKategoriById);
+// GET semua kategori (Admin dan Anggota)
+router.get(
+    '/kategori',
+    autentikasi,
+    otorisasi(['admin', 'anggota']),
+    kategoriController.getSemuaKategori
+);
 
-// POST menambahkan kategori (admin)
-router.post('/admin/kategori', kategoriController.tambahKategori);
+// GET detail kategori (Admin dan Anggota)
+router.get(
+    '/kategori/:id_kategori',
+    autentikasi,
+    otorisasi(['admin', 'anggota']),
+    kategoriController.getKategoriById
+);
 
-// PUT mengubah kategori (admin)
-router.put('/admin/kategori/:id_kategori', kategoriController.updateKategori);
+// POST menambahkan kategori (Admin saja)
+router.post(
+    '/admin/kategori',
+    autentikasi,
+    otorisasi(['admin']),
+    kategoriController.tambahKategori
+);
 
-// DELETE menghapus kategori (admin)
-router.delete('/admin/kategori/:id_kategori', kategoriController.hapusKategori);
+// PUT mengubah kategori (Admin saja)
+router.put(
+    '/admin/kategori/:id_kategori',
+    autentikasi,
+    otorisasi(['admin']),
+    kategoriController.updateKategori
+);
+
+// DELETE menghapus kategori (Admin saja)
+router.delete(
+    '/admin/kategori/:id_kategori',
+    autentikasi,
+    otorisasi(['admin']),
+    kategoriController.hapusKategori
+);
 
 module.exports = router;

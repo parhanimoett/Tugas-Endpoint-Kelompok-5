@@ -4,9 +4,15 @@ const router = express.Router();
 
 const detailPeminjamanController = require('../controller/detailPeminjamanController');
 
-// Menampilkan detail buku dalam transaksi peminjaman
+// Memanggil middleware
+const autentikasi = require('../middleware/autentikasi');
+const otorisasi = require('../middleware/otorisasi');
+
+// GET detail transaksi peminjaman (Admin saja)
 router.get(
     '/:id_peminjaman/detail',
+    autentikasi,
+    otorisasi(['admin']),
     detailPeminjamanController.getDetailPeminjaman
 );
 

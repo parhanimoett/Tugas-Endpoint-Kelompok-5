@@ -1,54 +1,85 @@
 
+const session = require('express-session');
 const express = require('express');
 
 // Koneksi database
 const db = require('./config/connection');
 
-// Memanggil router buku
+// Memanggil router
 const bukuRouter = require('./router/bukuRouter');
-
-// Memanggil router kategori
 const kategoriRouter = require('./router/kategoriRouter');
-
-// Memanggil router anggota
 const anggotaRouter = require('./router/anggotaRouter');
-
-// Memanggil router peminjaman
 const peminjamanRouter = require('./router/peminjamanRouter');
-
-// Memanggil router detail peminjaman
 const detailPeminjamanRouter = require('./router/detailPeminjamanRouter');
+const authRouter = require('./router/authRouter');
 
-// Memanggil middleware logging
+// Memanggil middleware
 const logging = require('./middleware/logging');
+const autentikasi = require('./middleware/autentikasi');
+const otorisasi = require('./middleware/otorisasi');
 
 // Membuat aplikasi Express
 const app = express();
 
-// Middleware untuk membaca JSON dari Postman
+// Middleware untuk membaca JSON
 app.use(express.json());
+
+// Middleware session
+app.use(session({
+    secret: 'perpustakaan-rahasia',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        maxAge: 60 * 60 * 1000
+    }
+}));
 
 // Middleware logging
 app.use(logging);
 
-// Menghubungkan router buku
-app.use('/buku', bukuRouter);
-app.use('/admin/buku', bukuRouter);
+// Router autentikasi
+app.use('/auth', authRouter);
 
-// Menghubungkan router kategori
+// Router buku
+app.use('/buku', bukuRouter);
+
+// Router buku khusus admin
+app.use(
+    '/admin/buku',
+    autentikasi,
+    otorisasi(['admin']),
+    bukuRouter
+);
+
+// Router kategori
 app.use('/', kategoriRouter);
 
-// Menghubungkan router anggota
-app.use('/admin/anggota', anggotaRouter);
+// Router anggota khusus admin
+app.use(
+    '/admin/anggota',
+    autentikasi,
+    otorisasi(['admin']),
+    anggotaRouter
+);
 
-// Menghubungkan router peminjaman
+// Router peminjaman anggota
 app.use('/peminjaman', peminjamanRouter);
 
-// Menghubungkan router detail peminjaman
-app.use('/admin/peminjaman', detailPeminjamanRouter);
+// Router detail peminjaman khusus admin
+app.use(
+    '/admin/peminjaman',
+    autentikasi,
+    otorisasi(['admin']),
+    detailPeminjamanRouter
+);
 
-// Menghubungkan router peminjaman admin
-app.use('/admin', peminjamanRouter);
+// Router peminjaman khusus admin
+app.use(
+    '/admin',
+    autentikasi,
+    otorisasi(['admin']),
+    peminjamanRouter
+);
 
 // Menjalankan server
 app.listen(3000, () => {

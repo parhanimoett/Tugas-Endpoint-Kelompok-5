@@ -4,6 +4,14 @@ const router = express.Router();
 
 const anggotaController = require('../controller/anggotaController');
 
+// Memanggil middleware
+const autentikasi = require('../middleware/autentikasi');
+const otorisasi = require('../middleware/otorisasi');
+
+// Semua endpoint anggota hanya untuk admin
+router.use(autentikasi);
+router.use(otorisasi(['admin']));
+
 // GET menampilkan semua anggota
 router.get('/', anggotaController.getSemuaAnggota);
 

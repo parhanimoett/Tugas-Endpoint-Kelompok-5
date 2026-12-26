@@ -4,25 +4,64 @@ const router = express.Router();
 
 const bukuController = require('../controller/bukuController');
 
-// GET semua buku
-router.get('/', bukuController.getSemuaBuku);
+// Memanggil middleware
+const autentikasi = require('../middleware/autentikasi');
+const otorisasi = require('../middleware/otorisasi');
 
-// GET buku terbaru
-router.get('/terbaru', bukuController.getBukuTerbaru);
+// GET semua buku (Admin dan Anggota)
+router.get(
+    '/',
+    autentikasi,
+    otorisasi(['admin', 'anggota']),
+    bukuController.getSemuaBuku
+);
 
-// GET buku populer
-router.get('/populer', bukuController.getBukuPopuler);
+// GET buku terbaru (Admin dan Anggota)
+router.get(
+    '/terbaru',
+    autentikasi,
+    otorisasi(['admin', 'anggota']),
+    bukuController.getBukuTerbaru
+);
 
-// POST menambahkan buku
-router.post('/', bukuController.tambahBuku);
+// GET buku populer (Admin dan Anggota)
+router.get(
+    '/populer',
+    autentikasi,
+    otorisasi(['admin', 'anggota']),
+    bukuController.getBukuPopuler
+);
 
-// PUT mengubah buku
-router.put('/:id_buku', bukuController.updateBuku);
+// POST menambahkan buku (Admin saja)
+router.post(
+    '/',
+    autentikasi,
+    otorisasi(['admin']),
+    bukuController.tambahBuku
+);
 
-// DELETE menghapus buku
-router.delete('/:id_buku', bukuController.deleteBuku);
+// PUT mengubah buku (Admin saja)
+router.put(
+    '/:id_buku',
+    autentikasi,
+    otorisasi(['admin']),
+    bukuController.updateBuku
+);
 
-// GET detail buku berdasarkan ID
-router.get('/:id_buku', bukuController.getBukuById);
+// DELETE menghapus buku (Admin saja)
+router.delete(
+    '/:id_buku',
+    autentikasi,
+    otorisasi(['admin']),
+    bukuController.deleteBuku
+);
+
+// GET detail buku berdasarkan ID (Admin dan Anggota)
+router.get(
+    '/:id_buku',
+    autentikasi,
+    otorisasi(['admin', 'anggota']),
+    bukuController.getBukuById
+);
 
 module.exports = router;
